@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Character Guide — AG-Guides</title>
+  <meta name="description" content="Detailed character guide, build recommendations, and community polls.">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursor-dot"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="navbar__brand">
+      <div class="navbar__brand-icon">⚡</div>
+      <span class="navbar__brand-text">AG-Guides</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="navbar__links">
+      <li><a href="/">Characters</a></li>
+      <li><a href="#" onclick="return false;">Tier List</a></li>
+      <li><a href="#" onclick="return false;">Echo Guide</a></li>
+      <li><a href="/admin.html">Poll Results</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <a href="/" class="back-btn">← Back to Characters</a>
+
+    <div id="character-detail" class="char-detail">
+      <aside class="char-detail__sidebar">
+        <div class="char-detail__portrait-wrap">
+          <div class="skeleton" style="height:420px;border-radius:0;"></div>
+          <div class="char-detail__meta">
+            <div class="skeleton" style="height:32px;width:60%;"></div>
+            <div class="skeleton" style="height:26px;width:80%;margin-top:8px;"></div>
+          </div>
+        </div>
+      </aside>
+
+      <div id="guide-content">
+        <div class="skeleton" style="height:160px;border-radius:20px;margin-bottom:20px;"></div>
+        <div class="skeleton" style="height:160px;border-radius:20px;margin-bottom:20px;"></div>
+        <div class="skeleton" style="height:160px;border-radius:20px;"></div>
+      </div>
+    </div>
+
+    <section id="polls-section" class="poll-section" style="display:none;">
+      <h2 class="poll-section__title">📊 Community Polls</h2>
+      <div id="polls-container"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/js/cursor.js"></script>
+  <script src="/js/character.js"></script>
+</body>
+</html>

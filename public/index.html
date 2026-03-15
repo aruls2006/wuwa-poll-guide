@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AG-Guides — Wuthering Waves Character Database & Builds</title>
+  <meta name="description" content="Explore all Wuthering Waves characters, builds, echo sets, and community polls. Your ultimate Resonator guide.">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursor-dot"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="navbar__brand">
+      <div class="navbar__brand-icon">⚡</div>
+      <span class="navbar__brand-text">AG-Guides</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="navbar__links">
+      <li><a href="/" class="active">Characters</a></li>
+      <li><a href="#" onclick="return false;">Tier List</a></li>
+      <li><a href="#" onclick="return false;">Echo Guide</a></li>
+      <li><a href="/admin.html">Poll Results</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero__badge">
+        <span class="hero__badge-dot"></span>
+        Live Community Polls
+      </div>
+      <h1>
+        <span class="brand-highlight">AG-Guides</span>
+        Wuthering Waves
+      </h1>
+      <p>Explore all Resonator builds, skill priorities, best Echo sets, and vote in community polls for every character.</p>
+    </section>
+
+    <!-- Element Filter -->
+    <div class="filter-bar" id="filter-bar">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="Aero">🌿 Aero</button>
+      <button class="filter-btn" data-filter="Electro">⚡ Electro</button>
+      <button class="filter-btn" data-filter="Fusion">🔥 Fusion</button>
+      <button class="filter-btn" data-filter="Glacio">❄️ Glacio</button>
+      <button class="filter-btn" data-filter="Havoc">💀 Havoc</button>
+      <button class="filter-btn" data-filter="Spectro">✨ Spectro</button>
+    </div>
+
+    <!-- Gallery Grid -->
+    <section id="gallery" class="gallery-grid">
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+    </section>
+  </main>
+
+  <script src="/js/cursor.js"></script>
+  <script src="/js/gallery.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "wuthering-waves-guide",
+  "version": "1.0.0",
+  "description": "Wuthering Waves character guide website with poll system",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "init-db": "node db/init.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "sql.js": "^1.11.0"
+  }
+}
