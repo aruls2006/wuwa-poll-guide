@@ -17,7 +17,7 @@ app.use(express.json());
 // ── Image proxy for character portraits ──────────────────────────────────────
 // Caches images in memory to avoid repeated fetches
 const imageCache = new Map();
-const { getDb } = require('./db/connection');
+const { pool } = require('./db/pg-connection');
 
 function fetchImage(url, res) {
   const client = url.startsWith('https') ? https : http;
@@ -54,13 +54,12 @@ app.get('/api/portrait/:id', async (req, res) => {
   if (isNaN(id)) return res.status(400).json({ error: 'Invalid character ID' });
 
   try {
-    const db = await getDb();
-    const result = db.exec(`SELECT portrait_url FROM characters WHERE id = ${id}`);
-    if (!result.length || !result[0].values.length || !result[0].values[0][0]) {
+    const result = await pool.query("SELECT portrait_url FROM characters WHERE id = $1", [id]);
+    if (result.rows.length === 0 || !result.rows[0].portrait_url) {
       return res.status(404).json({ error: 'Portrait not found' });
     }
 
-    const url = result[0].values[0][0];
+    const url = result.rows[0].portrait_url;
 
     // Serve from cache
     if (imageCache.has(url)) {

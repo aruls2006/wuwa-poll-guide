@@ -1,25 +1,12 @@
 const express = require('express');
 const router = express.Router();
-const { getDb } = require('../db/connection');
+const { pool } = require('../db/pg-connection');
 
 // GET /api/characters — list all characters (summary)
 router.get('/', async (req, res) => {
   try {
-    const db = await getDb();
-    const result = db.exec("SELECT id, name, element, weapon, rarity, portrait_url FROM characters ORDER BY name ASC");
-
-    if (result.length === 0) {
-      return res.json({ success: true, data: [] });
-    }
-
-    const columns = result[0].columns;
-    const characters = result[0].values.map(row => {
-      const obj = {};
-      columns.forEach((col, i) => obj[col] = row[i]);
-      return obj;
-    });
-
-    res.json({ success: true, data: characters });
+    const result = await pool.query("SELECT id, name, element, weapon, rarity, portrait_url FROM characters ORDER BY name ASC");
+    res.json({ success: true, data: result.rows });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -28,19 +15,14 @@ router.get('/', async (req, res) => {
 // GET /api/characters/:id — full character details
 router.get('/:id', async (req, res) => {
   try {
-    const db = await getDb();
-    const result = db.exec("SELECT * FROM characters WHERE id = " + parseInt(req.params.id));
+    const { id } = req.params;
+    const result = await pool.query("SELECT * FROM characters WHERE id = $1", [id]);
 
-    if (result.length === 0 || result[0].values.length === 0) {
+    if (result.rows.length === 0) {
       return res.status(404).json({ success: false, error: 'Character not found' });
     }
 
-    const columns = result[0].columns;
-    const row = result[0].values[0];
-    const character = {};
-    columns.forEach((col, i) => character[col] = row[i]);
-
-    res.json({ success: true, data: character });
+    res.json({ success: true, data: result.rows[0] });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
