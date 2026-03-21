@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { getDb, saveDb } = require('../db/connection');
+const { getDb } = require('../db/connection');
+const { getPollDb, savePollDb } = require('../db/poll-connection');
 
 // Helper: convert sql.js result to array of objects
 function toObjects(result) {
@@ -17,38 +18,46 @@ function toObjects(result) {
 router.get('/', async (req, res) => {
   try {
     const db = await getDb();
+    const pollDb = await getPollDb();
 
-    const pollResult = db.exec(`
-      SELECT pq.id, pq.question_text, pq.character_id, c.name as character_name, c.element
-      FROM poll_questions pq
-      JOIN characters c ON c.id = pq.character_id
-      ORDER BY c.name ASC, pq.id ASC
+    const pollResult = pollDb.exec(`
+      SELECT id, character_name, question_text
+      FROM poll_questions
+      ORDER BY character_name ASC, id ASC
     `);
     const polls = toObjects(pollResult);
 
     const result = polls.map(poll => {
-      const optResult = db.exec("SELECT id, option_text, votes FROM poll_options WHERE poll_id = " + poll.id + " ORDER BY votes DESC");
+      // Get character info from main db (for the element)
+      const charNameEscaped = poll.character_name.replace(/'/g, "''");
+      const charResult = db.exec(`SELECT element FROM characters WHERE name = '${charNameEscaped}'`);
+      const charElement = charResult.length && charResult[0].values.length ? charResult[0].values[0][0] : '';
+
+      // Get options from poll db
+      const optResult = pollDb.exec("SELECT id, option_text, votes FROM poll_options WHERE poll_id = " + poll.id + " ORDER BY votes DESC");
       const options = toObjects(optResult);
       const totalVotes = options.reduce((sum, o) => sum + o.votes, 0);
+
       return {
         ...poll,
+        element: charElement,
         total_votes: totalVotes,
         options
       };
     });
 
-    // Group by character
+    // Group by character_name
     const grouped = {};
     result.forEach(poll => {
-      if (!grouped[poll.character_id]) {
-        grouped[poll.character_id] = {
-          character_id: poll.character_id,
-          character_name: poll.character_name,
+      const cName = poll.character_name;
+      if (!grouped[cName]) {
+        grouped[cName] = {
+          character_name: cName,
           element: poll.element,
           polls: []
         };
       }
-      grouped[poll.character_id].polls.push(poll);
+      grouped[cName].polls.push(poll);
     });
 
     res.json({ success: true, data: Object.values(grouped) });
@@ -57,17 +66,17 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/polls/:characterId — get all polls for a character
-router.get('/:characterId', async (req, res) => {
+// GET /api/polls/:characterName — get all polls for a character
+router.get('/:characterName', async (req, res) => {
   try {
-    const db = await getDb();
-    const charId = parseInt(req.params.characterId);
+    const pollDb = await getPollDb();
+    const charNameEscaped = req.params.characterName.replace(/'/g, "''");
 
-    const pollResult = db.exec("SELECT id, question_text FROM poll_questions WHERE character_id = " + charId);
+    const pollResult = pollDb.exec(`SELECT id, question_text FROM poll_questions WHERE character_name = '${charNameEscaped}'`);
     const polls = toObjects(pollResult);
 
     const result = polls.map(poll => {
-      const optResult = db.exec("SELECT id, option_text, votes FROM poll_options WHERE poll_id = " + poll.id + " ORDER BY id ASC");
+      const optResult = pollDb.exec("SELECT id, option_text, votes FROM poll_options WHERE poll_id = " + poll.id + " ORDER BY id ASC");
       return {
         ...poll,
         options: toObjects(optResult)
@@ -89,11 +98,11 @@ router.post('/vote', async (req, res) => {
       return res.status(400).json({ success: false, error: 'optionId is required' });
     }
 
-    const db = await getDb();
+    const pollDb = await getPollDb();
     const id = parseInt(optionId);
 
     // Verify option exists
-    const optResult = db.exec("SELECT * FROM poll_options WHERE id = " + id);
+    const optResult = pollDb.exec("SELECT * FROM poll_options WHERE id = " + id);
     if (optResult.length === 0 || optResult[0].values.length === 0) {
       return res.status(404).json({ success: false, error: 'Poll option not found' });
     }
@@ -102,15 +111,15 @@ router.post('/vote', async (req, res) => {
     optResult[0].columns.forEach((col, i) => optionRow[col] = optResult[0].values[0][i]);
 
     // Increment vote
-    db.run("UPDATE poll_options SET votes = votes + 1 WHERE id = " + id);
+    pollDb.run("UPDATE poll_options SET votes = votes + 1 WHERE id = " + id);
 
-    // Save to disk
-    saveDb();
+    // Save to disk (wuwa-poll.db)
+    savePollDb();
 
     // Return updated poll data
     const pollId = optionRow.poll_id;
-    const updatedOpts = db.exec("SELECT id, option_text, votes FROM poll_options WHERE poll_id = " + pollId + " ORDER BY id ASC");
-    const pollInfo = db.exec("SELECT id, question_text FROM poll_questions WHERE id = " + pollId);
+    const updatedOpts = pollDb.exec("SELECT id, option_text, votes FROM poll_options WHERE poll_id = " + pollId + " ORDER BY id ASC");
+    const pollInfo = pollDb.exec("SELECT id, question_text FROM poll_questions WHERE id = " + pollId);
 
     const poll = {};
     pollInfo[0].columns.forEach((col, i) => poll[col] = pollInfo[0].values[0][i]);

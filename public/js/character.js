@@ -44,7 +44,7 @@ async function loadCharacter() {
     currentCharacter = json.data;
     renderCharacter(currentCharacter);
     document.title = `${currentCharacter.name} — AG-Guides`;
-    await loadPolls(id);
+    await loadPolls(currentCharacter.name);
   } catch (err) {
     document.getElementById('guide-content').innerHTML = `
       <div style="text-align:center;padding:60px;color:var(--text-muted);">
@@ -115,9 +115,9 @@ function renderCharacter(char) {
 }
 
 // ── Load & Render Polls ─────────────────────────────────────────────────────
-async function loadPolls(characterId) {
+async function loadPolls(characterName) {
   try {
-    const res = await fetch(`/api/polls/${characterId}`);
+    const res = await fetch(`/api/polls/${encodeURIComponent(characterName)}`);
     const json = await res.json();
     if (!json.success) throw new Error(json.error);
     if (json.data.length === 0) return;
